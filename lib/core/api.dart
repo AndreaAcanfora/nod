@@ -71,13 +71,19 @@ class GatewayClient {
   static Future<Account> pair(PairingLink link, {required String deviceName, String? pushUrl, http.Client? client}) async {
     final key = DeviceKey.generate();
     final c = client ?? http.Client();
-    final resp = await c
-        .post(
-          Uri.parse('${link.baseUrl}/v1/device/pair'),
-          headers: {'content-type': 'application/json'},
-          body: jsonEncode({'pairing_token': link.token, 'name': deviceName, 'public_key': key.publicJwk, 'push_url': ?pushUrl}),
-        )
-        .timeout(_timeout);
+    final http.Response resp;
+    try {
+      resp = await c
+          .post(
+            Uri.parse('${link.baseUrl}/v1/device/pair'),
+            headers: {'content-type': 'application/json'},
+            body: jsonEncode({'pairing_token': link.token, 'name': deviceName, 'public_key': key.publicJwk, 'push_url': ?pushUrl}),
+          )
+          .timeout(_timeout);
+    } finally {
+      // Only close a client made here: a caller's client is theirs to close.
+      if (client == null) c.close();
+    }
     final j = _decode(resp);
     return Account(
       deviceId: j['device_id'] as String,

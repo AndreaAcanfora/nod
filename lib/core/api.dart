@@ -42,7 +42,14 @@ class PairingLink {
     final segs = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     final i = segs.lastIndexOf('pair');
     if (i < 0 || i != segs.length - 2 || segs.last.length < 16) return null;
-    final base = uri.replace(pathSegments: segs.sublist(0, i), query: null, fragment: null).toString();
+    // Built from scratch: Uri.replace keeps the query and fragment when given null.
+    final base = Uri(
+      scheme: uri.scheme,
+      userInfo: uri.userInfo,
+      host: uri.host,
+      port: uri.hasPort ? uri.port : null,
+      pathSegments: segs.sublist(0, i),
+    ).toString();
     return PairingLink(base.endsWith('/') ? base.substring(0, base.length - 1) : base, segs.last);
   }
 

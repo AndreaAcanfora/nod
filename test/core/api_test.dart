@@ -25,6 +25,13 @@ void main() {
       expect(l.baseUrl, 'http://localhost:8080');
       expect(l.insecure, isTrue);
     });
+    test('drops the query and fragment from the base URL', () {
+      final l = PairingLink.parse('https://example.com:8443/a2h/pair/RtnHWF_K5ne6lELjppW5y?utm_source=chat#top')!;
+      expect(l.baseUrl, 'https://example.com:8443/a2h');
+      expect(l.token, 'RtnHWF_K5ne6lELjppW5y');
+      final root = PairingLink.parse('https://example.com/pair/RtnHWF_K5ne6lELjppW5y/?x=1')!;
+      expect(root.baseUrl, 'https://example.com');
+    });
     test('rejects other text', () {
       for (final s in [
         '',
